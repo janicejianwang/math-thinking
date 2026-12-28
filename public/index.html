@@ -98,7 +98,8 @@ h1,h2,h3{margin:0;line-height:1.25;font-family:var(--hd);font-weight:700}.btn,.n
 .dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}.dot.bad{background:var(--bad);border-color:var(--bad);color:#fff}.dot.cur{outline:3px solid var(--y);outline-offset:2px}
 .qcard{max-width:820px;margin:0 auto;background:#fff;border-radius:26px;padding:18px;box-shadow:0 0 0 10px light-dark(#d6e7f8,#26405c)}
 .qwrap{position:relative;max-width:100%}.qwrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-.qwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none}.qwrap.draw canvas{pointer-events:auto;cursor:crosshair}
+.spad{position:absolute;left:0;top:0;z-index:55;touch-action:none;pointer-events:none}.ov.drawing .spad{pointer-events:auto;cursor:crosshair}
+.pbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:65;display:none;gap:8px;background:#0f2a4a;padding:8px;border-radius:999px;box-shadow:0 6px 24px #0004}.ov.drawing .pbar{display:flex}.pbar button{white-space:nowrap;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;background:#fff;color:#1b3554}.pbar button.x{background:var(--pink);color:#fff}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .tools .btn{min-height:38px;padding:4px 14px;font-size:14px;background:#eef5fd;color:#1b3554;border-color:#d6e6f7}.tools .btn.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .ansbox{background:var(--card);border-radius:24px;padding:18px 20px;margin:22px auto 0;max-width:820px}
@@ -232,8 +233,8 @@ function home(){const B=BK(),ids=B.lessons.flatMap(l=>l.probs.map(p=>p.id)),tot=
 }
 
 /* ---------- overlay ---------- */
-function openOv(h){ov.innerHTML=`<button class="back" id="bk" aria-label="返回">‹</button>`+h;ov.classList.add("on");document.body.style.overflow="hidden";ov.scrollTop=0}
-function closeOv(){ov.classList.remove("on");ov.innerHTML="";document.body.style.overflow=""}
+function openOv(h){ov.innerHTML=`<button class="back" id="bk" aria-label="返回">‹</button>`+h;ov.classList.remove("drawing");ov.classList.add("on");document.body.style.overflow="hidden";ov.scrollTop=0}
+function closeOv(){PRO&&PRO.disconnect();ov.classList.remove("on","drawing");ov.innerHTML="";document.body.style.overflow=""}
 
 /* ---------- lesson detail ---------- */
 function detail(id){const l=LS(id),s=SC[l.sc],d=done(l),r=right(l),md=medal(l),n=l.probs.length;
@@ -287,7 +288,7 @@ function player(ids,start,opt){let i=start||0;const p_=j=>ids[j];
  const one=()=>{const P=PROB[p_(i)],p=P.id,no=P.no,k=P.k,r=S.res[p],w=P.w||1000,sc=P.sec;
   openOv(`<div class="pl"><div class="phd"><h2>${esc(opt.title)}</h2><span class="tag" style="background:${SECC[sc]||"#2F86E6"};color:#fff">${SECI[sc]||""} ${esc(sc)}</span><span class="hint">第 ${P.l.n} 讲 · ${sc==="探索知识巅峰"?"巅峰题":"第 "+no+" 题"}</span></div>
   <div class="dots">${ids.map((x,j)=>{const rr=S.res[x];return `<button class="dot ${rr?(rr.ok?"ok":"bad"):""} ${j===i?"cur":""}" data-j="${j}" aria-label="${PROB[x].sec==="探索知识巅峰"?"巅峰题":"第"+PROB[x].no+"题"}">${PROB[x].sec==="探索知识巅峰"?"巅":PROB[x].no}</button>`}).join("")}</div>
-  <div class="qcard"><div class="qwrap" id="qw" style="width:${Math.min(100,w/10)}%"><img ${I(P.q)} alt="第${no}题题目" id="qi"><canvas id="cv"></canvas></div>
+  <div class="qcard"><div class="qwrap" id="qw" style="width:${Math.min(100,w/10)}%"><img ${I(P.q)} alt="第${no}题题目" id="qi"></div>
   <div class="tools"><button class="btn" id="pen">✏️ 草稿笔</button><button class="btn" id="clr">🧽 擦掉</button><button class="btn" id="zm">🔍 放大看</button></div>${qrHTML(p)}</div>${vidHTML(p)}
   <div class="ansbox" id="ab"></div>
   <div id="solw"></div>
@@ -309,15 +310,28 @@ function vidHTML(p){const L=VID[p]||[];if(!L.length)return "";
  return `<div class="vids">${L.map((id,k)=>`<a class="vb" href="${DV(id)}" target="_blank" rel="noopener">▶ ${L.length>1?`第 ${k+1} 小题讲解`:"看讲解视频"}</a>`).join("")}<span class="hint" style="align-self:center">在新窗口用 Google Drive 播放</span></div>`}
 function qrHTML(p){const L=(QR[p]||[]);if(!L.length||(VID[p]||[]).length)return "";
  return `<div class="qrs">${L.map(([f,u],k)=>`<div class="qi"><img ${I(f)} alt="讲解二维码"><div><b style="font-family:var(--hd);font-weight:700;font-size:17px;color:#1e6fd0">📱 ${L.length>1?`第 ${k+1} 小题`:"这道题"}的讲解</b><small>用手机里的学而思 APP 扫码看视频（普通浏览器打不开）</small></div></div>`).join("")}</div>`}
-function pad(){const wrap=$("#qw"),cv=$("#cv"),img=$("#qi");let ctx,drawing=false,on=false;
- const fit=()=>{const r=wrap.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;ctx=cv.getContext("2d");ctx.scale(devicePixelRatio,devicePixelRatio);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#e8336b";ctx.lineWidth=3.2};
- img.addEventListener("load",fit);if(img.complete&&img.naturalWidth)fit();
+let PRO=null;
+function pad(){const img=$("#qi");PRO&&PRO.disconnect();
+ const cv=document.createElement("canvas");cv.className="spad";
+ const bar=document.createElement("div");bar.className="pbar";bar.innerHTML=`<button id="pclr">🧽 擦掉</button><button class="x" id="poff">✕ 收起草稿笔</button>`;
+ ov.append(cv,bar);let ctx=cv.getContext("2d"),drawing=false,on=false,W=0,H=0,R=1;
+ const style=()=>{ctx.setTransform(R,0,0,R,0,0);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#e8336b";ctx.lineWidth=3.2};
+ const fit=()=>{const w=ov.clientWidth,h=Math.max(ov.scrollHeight,ov.clientHeight);if(w===W&&h<=H)return;
+  const r=Math.min(devicePixelRatio||1,2,Math.sqrt(16e6/(w*h)));let old=null;
+  if(W&&H){old=document.createElement("canvas");old.width=cv.width;old.height=cv.height;old.getContext("2d").drawImage(cv,0,0)}
+  cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.style.width=w+"px";cv.style.height=h+"px";
+  if(old){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(old,0,0,W*R,H*R,0,0,W*r,H*r)}
+  W=w;H=h;R=r;style()};
+ fit();img.addEventListener("load",fit);
+ PRO=new ResizeObserver(fit);[...ov.children].forEach(c=>c!==cv&&c!==bar&&PRO.observe(c));PRO.observe(ov);
  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- cv.onpointerdown=e=>{if(!on)return;drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)};
+ cv.onpointerdown=e=>{if(!on)return;drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.01,y);ctx.stroke()};
  cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke()};
  cv.onpointerup=cv.onpointercancel=()=>drawing=false;
- $("#pen").onclick=()=>{on=!on;wrap.classList.toggle("draw",on);$("#pen").classList.toggle("on",on);if(on)toast("在题目上画一画、圈一圈")};
- $("#clr").onclick=()=>{ctx&&ctx.clearRect(0,0,cv.width,cv.height)};
+ const set=v=>{on=v;fit();ov.classList.toggle("drawing",on);$("#pen").classList.toggle("on",on);if(on)toast(matchMedia("(pointer:coarse)").matches?"整页都能画。要滑动页面，先收起草稿笔":"整页都能画、圈、写算式")};
+ const clr=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore()};
+ $("#pen").onclick=()=>set(!on);$("#poff").onclick=()=>set(false);
+ $("#clr").onclick=clr;$("#pclr").onclick=clr;
  $("#zm").onclick=()=>{const z=document.createElement("div");z.className="zoom";z.innerHTML=`<button>关闭 ✕</button><img src="${img.src}" alt="放大的题目">`;z.querySelector("button").onclick=()=>z.remove();document.body.append(z)};
 }
 function showSol(p,why){$("#solw").innerHTML=`<div class="sol"><h4>📖 答案与解析${why?" · "+why:""}</h4><img ${I(PROB[p].a)} alt="答案与解析"></div>`}
@@ -329,7 +343,7 @@ function record(p,ok,opt,self){const first=!S.res[p];const prev=S.res[p];
  if(ok)coin(first?2:1,self?"做完自己检查":first?"一次做对":"改对了");
  const dt=ov.querySelector(`.dot.cur`);if(dt){dt.classList.add(ok?"ok":"bad");dt.classList.remove(ok?"bad":"ok")}}
 function answerUI(p,k,r,opt){const ab=$("#ab");
- if(!k){ab.innerHTML=`<div class="hint">✍️ 这道题要画一画或写过程。可以打开「草稿笔」直接在题目上画，也可以用纸笔做。做完后看答案，自己判断。</div>
+ if(!k){ab.innerHTML=`<div class="hint">✍️ 这道题要画一画或写过程。可以打开「草稿笔」在整个页面上画，也可以用纸笔做。做完后看答案，自己判断。</div>
   ${r?`<div class="verdict ${r.ok?"ok":"bad"}">上次：${r.ok?"做对了 ✓":"还没做对"}</div>`:""}
   <div class="part"><button class="btn o" id="see">我做完了，看答案</button></div><div id="judge"></div>`;
   $("#see").onclick=()=>{showSol(p);$("#judge").innerHTML=`<p style="font-weight:700">和答案对一对，你做对了吗？</p><div class="part"><button class="btn g" id="yes">我做对了 ✓</button><button class="btn r" id="no">还没做对 ✗</button></div>`;
