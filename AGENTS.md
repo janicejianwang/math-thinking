@@ -24,3 +24,5 @@
 - 讲解视频：Firebase 上（域名是 web.app / firebaseapp.com）直接嵌入 Google Drive 播放器；在 Claude 里打开时改成点开新窗口。`VID`/`PRE` 用 `tools/drive_videos.py` 生成。
 - 自动判分答案是 OCR 从答案书读的，个别数字可能错；老师报错时直接改 `public/b3/data.js` 或 `public/b4/data.js` 里那道题的 `"k"`。
 - 加新书或重做题图：看 `tools/README.md`。
+- 火柴棒趣题（一年级第 3 讲）的「摆火柴」板：配置在 `public/data.js` 的 `MATCH`（`s` 是一开始摆的式子，`_` 是空位；`box` 火柴盒多给的根数；`flip` 有倒影按钮；`cup` 酒杯题）。第 14 题（电梯灯管）没有配。
+- 做题页顺序：题目 → 填答案 → 讲解视频。小题数和视频数一样多的题（多在优秀篇），每个小题下面先填答案，再接这一小题的视频。
