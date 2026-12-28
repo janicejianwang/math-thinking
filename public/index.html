@@ -51,7 +51,7 @@ h1,h2,h3{margin:0;line-height:1.25;font-family:var(--hd);font-weight:700}.btn,.n
 .note{font-size:13px;color:var(--mut);margin:22px 2px 0}
 .box{background:var(--card);border-radius:24px;padding:20px;margin-bottom:16px}
 .empty{color:var(--mut);padding:30px;text-align:center;background:var(--card);border-radius:22px}
-.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#0f2a4a;color:#fff;padding:10px 22px;border-radius:999px;z-index:200;font-weight:700;animation:tin .25s}
+.toast{position:fixed;left:50%;top:18px;max-width:calc(100vw - 32px);text-align:center;transform:translateX(-50%);background:#0f2a4a;color:#fff;padding:10px 22px;border-radius:999px;z-index:200;font-weight:700;animation:tin .25s}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}}
 /* scenes */
 .scene{position:relative;overflow:hidden;background:var(--sky1,#8fd3ff);container-type:size}
@@ -98,8 +98,9 @@ h1,h2,h3{margin:0;line-height:1.25;font-family:var(--hd);font-weight:700}.btn,.n
 .dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}.dot.bad{background:var(--bad);border-color:var(--bad);color:#fff}.dot.cur{outline:3px solid var(--y);outline-offset:2px}
 .qcard{max-width:820px;margin:0 auto;background:#fff;border-radius:26px;padding:18px;box-shadow:0 0 0 10px light-dark(#d6e7f8,#26405c)}
 .qwrap{position:relative;max-width:100%}.qwrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-.spad{position:absolute;left:0;top:0;z-index:55;touch-action:none;pointer-events:none}.ov.drawing .spad{pointer-events:auto;cursor:crosshair}
-.pbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:65;display:none;gap:8px;background:#0f2a4a;padding:8px;border-radius:999px;box-shadow:0 6px 24px #0004}.ov.drawing .pbar{display:flex}.pbar button{white-space:nowrap;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;background:#fff;color:#1b3554}.pbar button.x{background:var(--pink);color:#fff}
+.spad{position:absolute;left:0;top:0;z-index:55;touch-action:none;pointer-events:none}.toast.low{top:auto;bottom:24px}.ov.drawing .spad{pointer-events:auto;cursor:crosshair}
+.tools.stk{position:sticky;top:12px;z-index:57;width:fit-content;margin:0 auto 16px;padding:6px;border-radius:999px;background:light-dark(#ffffffe6,#1b2d44e6);box-shadow:0 4px 18px #0f2a4a22;flex-wrap:nowrap}.tools.stk .btn{white-space:nowrap;font-size:15px;min-height:40px}
+@media(max-width:1000px){.tools.stk{margin-right:0;max-width:calc(100% - 56px)}}@media(max-width:420px){.tools.stk .btn{padding:4px 10px;font-size:14px}}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .tools .btn{min-height:38px;padding:4px 14px;font-size:14px;background:#eef5fd;color:#1b3554;border-color:#d6e6f7}.tools .btn.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .ansbox{background:var(--card);border-radius:24px;padding:18px 20px;margin:22px auto 0;max-width:820px}
@@ -288,8 +289,9 @@ function player(ids,start,opt){let i=start||0;const p_=j=>ids[j];
  const one=()=>{const P=PROB[p_(i)],p=P.id,no=P.no,k=P.k,r=S.res[p],w=P.w||1000,sc=P.sec;
   openOv(`<div class="pl"><div class="phd"><h2>${esc(opt.title)}</h2><span class="tag" style="background:${SECC[sc]||"#2F86E6"};color:#fff">${SECI[sc]||""} ${esc(sc)}</span><span class="hint">第 ${P.l.n} 讲 · ${sc==="探索知识巅峰"?"巅峰题":"第 "+no+" 题"}</span></div>
   <div class="dots">${ids.map((x,j)=>{const rr=S.res[x];return `<button class="dot ${rr?(rr.ok?"ok":"bad"):""} ${j===i?"cur":""}" data-j="${j}" aria-label="${PROB[x].sec==="探索知识巅峰"?"巅峰题":"第"+PROB[x].no+"题"}">${PROB[x].sec==="探索知识巅峰"?"巅":PROB[x].no}</button>`}).join("")}</div>
+  <div class="tools stk"><button class="btn" id="pen">✏️ 草稿笔</button><button class="btn" id="clr">🧽 擦掉</button><button class="btn" id="zm">🔍 放大看</button></div>
   <div class="qcard"><div class="qwrap" id="qw" style="width:${Math.min(100,w/10)}%"><img ${I(P.q)} alt="第${no}题题目" id="qi"></div>
-  <div class="tools"><button class="btn" id="pen">✏️ 草稿笔</button><button class="btn" id="clr">🧽 擦掉</button><button class="btn" id="zm">🔍 放大看</button></div>${qrHTML(p)}</div>${vidHTML(p)}
+  ${qrHTML(p)}</div>${vidHTML(p)}
   <div class="ansbox" id="ab"></div>
   <div id="solw"></div>
   <div class="nav2"><button class="btn" id="pv" ${i?"":"disabled"}>‹ 上一题</button><button class="btn y" id="nx">${i<ids.length-1?"下一题 ›":"完成 ✓"}</button></div></div>`);
@@ -313,8 +315,7 @@ function qrHTML(p){const L=(QR[p]||[]);if(!L.length||(VID[p]||[]).length)return 
 let PRO=null;
 function pad(){const img=$("#qi");PRO&&PRO.disconnect();
  const cv=document.createElement("canvas");cv.className="spad";
- const bar=document.createElement("div");bar.className="pbar";bar.innerHTML=`<button id="pclr">🧽 擦掉</button><button class="x" id="poff">✕ 收起草稿笔</button>`;
- ov.append(cv,bar);let ctx=cv.getContext("2d"),drawing=false,on=false,W=0,H=0,R=1;
+ ov.append(cv);let ctx=cv.getContext("2d"),drawing=false,on=false,W=0,H=0,R=1;
  const style=()=>{ctx.setTransform(R,0,0,R,0,0);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#e8336b";ctx.lineWidth=3.2};
  const fit=()=>{const w=ov.clientWidth,h=Math.max(ov.scrollHeight,ov.clientHeight);if(w===W&&h<=H)return;
   const r=Math.min(devicePixelRatio||1,2,Math.sqrt(16e6/(w*h)));let old=null;
@@ -323,15 +324,14 @@ function pad(){const img=$("#qi");PRO&&PRO.disconnect();
   if(old){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(old,0,0,W*R,H*R,0,0,W*r,H*r)}
   W=w;H=h;R=r;style()};
  fit();img.addEventListener("load",fit);
- PRO=new ResizeObserver(fit);[...ov.children].forEach(c=>c!==cv&&c!==bar&&PRO.observe(c));PRO.observe(ov);
+ PRO=new ResizeObserver(fit);[...ov.children].forEach(c=>c!==cv&&PRO.observe(c));PRO.observe(ov);
  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  cv.onpointerdown=e=>{if(!on)return;drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.01,y);ctx.stroke()};
  cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke()};
  cv.onpointerup=cv.onpointercancel=()=>drawing=false;
- const set=v=>{on=v;fit();ov.classList.toggle("drawing",on);$("#pen").classList.toggle("on",on);if(on)toast(matchMedia("(pointer:coarse)").matches?"整页都能画。要滑动页面，先收起草稿笔":"整页都能画、圈、写算式")};
+ const set=v=>{on=v;fit();ov.classList.toggle("drawing",on);$("#pen").classList.toggle("on",on);$("#pen").textContent=on?"✕ 收起草稿笔":"✏️ 草稿笔";if(on){toast(matchMedia("(pointer:coarse)").matches?"整页都能画。要滑动页面，先点上面的收起草稿笔":"整页都能画、圈、写算式");document.querySelector(".toast").classList.add("low")}};
  const clr=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore()};
- $("#pen").onclick=()=>set(!on);$("#poff").onclick=()=>set(false);
- $("#clr").onclick=clr;$("#pclr").onclick=clr;
+ $("#pen").onclick=()=>set(!on);$("#clr").onclick=clr;
  $("#zm").onclick=()=>{const z=document.createElement("div");z.className="zoom";z.innerHTML=`<button>关闭 ✕</button><img src="${img.src}" alt="放大的题目">`;z.querySelector("button").onclick=()=>z.remove();document.body.append(z)};
 }
 function showSol(p,why){$("#solw").innerHTML=`<div class="sol"><h4>📖 答案与解析${why?" · "+why:""}</h4><img ${I(PROB[p].a)} alt="答案与解析"></div>`}
