@@ -13,3 +13,13 @@
 ## 发布
 推送到 `main` 就由 `.github/workflows/firebase-hosting.yml` 自动发布到 Firebase 项目 `math-thinking-8122a`。
 网址：https://math-thinking-8122a.firebaseapp.com
+
+只有改到 `public/`、`firebase.json` 或这个流程文件时才会发布（省 GitHub Actions 的免费分钟数）。推送后用 `gh run list -R janicejianwang/math-thinking` 看结果。
+
+## 改网站要注意
+- 老师的偏好：主色蓝色；标题用常规的「思源黑体」加粗（不要花哨字体）；左边导航用单色简单图标（不要彩色 emoji），导航字约 21px；界面文字简体中文，面向小学生。
+- 题目、答案、方法图一律按讲打包在 `L??.json` 里，用 `I(path)` 输出 `<img data-src>`，由 `hyd()` 从包里填图。不要再把单张图片放进 `public/`（Claude 网页版那份同样的网站每个版本最多 512 个文件）。
+- 题号：一年级 `01-05`；3级 `b3-01-05`，巅峰题 `b3-01-p`。学习记录按题号存，改题号会让旧记录对不上。
+- 讲解视频：Firebase 上（域名是 web.app / firebaseapp.com）直接嵌入 Google Drive 播放器；在 Claude 里打开时改成点开新窗口。`VID`/`PRE` 用 `tools/drive_videos.py` 生成。
+- 自动判分答案是 OCR 从答案书读的，个别数字可能错；老师报错时直接改 `public/b3/data.js` 或 `public/b4/data.js` 里那道题的 `"k"`。
+- 加新书或重做题图：看 `tools/README.md`。
