@@ -534,7 +534,7 @@ gate();
  $("#qrfab").onclick=()=>{pan.classList.toggle("on");if(pan.classList.contains("on")&&!t.value){t.value=SITE;make()}};
  $("#qrx").onclick=()=>pan.classList.remove("on");
  $("#qrg").onclick=make;$("#qrs").onclick=()=>{t.value=SITE;make()};
- $("#qrd").onclick=()=>{make();const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="二维码.png";document.body.append(a);a.click();a.remove()};
+ $("#qrd").onclick=()=>{make();if(!EMBED){toast("这里不能下载，请截图保存；在 Firebase 网站上可以直接保存");return}const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="二维码.png";document.body.append(a);a.click();a.remove()};
 })();
 </script>
 </body>
