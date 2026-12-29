@@ -127,6 +127,15 @@ details.mx summary{list-style:none;margin-top:10px}details.mx summary::-webkit-d
 .qrs img{width:84px;height:84px;image-rendering:pixelated;border-radius:8px;background:#fff}
 .qrs a{font-family:var(--hd);color:#1e6fd0;font-size:17px}.qrs small{display:block;color:#5f738b;font-size:12px}
 .sub{border-top:1px dashed var(--line);padding:10px 0 14px}.sub:first-of-type{border-top:0}.pvid{margin:6px 0 0!important;max-width:560px!important}
+.qrfab{position:fixed;right:18px;bottom:18px;z-index:80;width:56px;height:56px;border-radius:50%;background:var(--blue,#2f7de1);color:#fff;border:0;box-shadow:0 6px 20px #0f2a4a40;display:grid;place-items:center;cursor:pointer}
+.qrfab svg{width:28px;height:28px}
+.qrpan{position:fixed;right:18px;bottom:86px;z-index:81;width:300px;max-width:calc(100vw - 36px);background:var(--card);border-radius:22px;padding:16px;box-shadow:0 12px 40px #0f2a4a40;display:none}
+.qrpan.on{display:block}.qrpan h4{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.qrpan h4 button{border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
+.qrpan canvas{display:block;width:220px;height:220px;margin:4px auto 10px;background:#fff;border-radius:12px;padding:8px}
+.qrpan textarea{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;padding:8px;font:inherit;font-size:14px;resize:vertical;min-height:54px;background:var(--bg);color:inherit}
+.qrpan .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.qrpan .row .btn{flex:1;min-height:38px;font-size:14px;padding:4px 8px}
+.qrpan .hint{font-size:13px;margin:6px 0 0}
 .mtb{max-width:820px;margin:16px auto 0;border:2px solid light-dark(#dfe9f5,#2b4260);background:var(--card);border-radius:24px;padding:14px 16px}
 .mtb h4{margin:0 0 4px;font-size:19px}.mtb .tip{color:var(--mut);margin:0 0 8px}
 .mtb svg{display:block;width:100%;height:auto;max-height:260px;background:#fff8ec;border-radius:16px;touch-action:manipulation}
@@ -176,6 +185,7 @@ details.mx summary{list-style:none;margin-top:10px}details.mx summary::-webkit-d
 <div class="ov" id="ov" role="dialog" aria-modal="true"></div>
 <script src="password.js"></script>
 <script src="data.js"></script>
+<script src="qr.js"></script>
 <script src="b3/data.js"></script>
 <script src="b4/data.js"></script>
 <script>
@@ -507,6 +517,25 @@ async function gate(){const pw=(window.SITE_PASSWORD||"").trim();if(!pw){route()
  document.body.append(g);const inp=g.querySelector("#gpw");inp.focus();
  g.querySelector("form").onsubmit=async e=>{e.preventDefault();if(await sha("sxdtg:"+inp.value.trim())===want){try{localStorage.setItem("sxdtg_pass",want)}catch(e){}g.remove();route()}else{g.querySelector("#gerr").textContent="密码不对，再试一次";inp.select()}}}
 gate();
+</script>
+<button class="qrfab" id="qrfab" aria-label="生成二维码" title="生成二维码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"/></svg></button>
+<div class="qrpan" id="qrpan" role="dialog" aria-label="生成二维码"><h4>📱 扫码打开 <button id="qrx" aria-label="关闭">✕</button></h4>
+<canvas id="qrc" width="440" height="440"></canvas>
+<textarea id="qrt" aria-label="要变成二维码的网址或文字"></textarea>
+<div class="row"><button class="btn o" id="qrg">生成</button><button class="btn" id="qrs">本网站</button><button class="btn" id="qrd">保存图片</button></div>
+<p class="hint">默认是本网站的网址，用平板或手机扫一扫就能打开。也可以换成别的网址或文字。</p></div>
+<script>
+(()=>{const SITE="https://math-thinking-8122a.firebaseapp.com/";const QG=window.QRG&&(QRG.default||QRG);
+ const pan=$("#qrpan"),t=$("#qrt"),cv=$("#qrc");
+ const make=()=>{const txt=t.value.trim();const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);if(!txt||!QG)return;
+  try{QG.stringToBytes=QG.stringToBytesFuncs["UTF-8"];const q=QG(0,"M");q.addData(txt);q.make();const n=q.getModuleCount(),m=2,sz=cv.width/(n+m*2);
+   x.fillStyle="#0f2a4a";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(Math.floor((c+m)*sz),Math.floor((r+m)*sz),Math.ceil(sz),Math.ceil(sz))}
+  catch(e){toast("文字太长，二维码装不下")}};
+ $("#qrfab").onclick=()=>{pan.classList.toggle("on");if(pan.classList.contains("on")&&!t.value){t.value=SITE;make()}};
+ $("#qrx").onclick=()=>pan.classList.remove("on");
+ $("#qrg").onclick=make;$("#qrs").onclick=()=>{t.value=SITE;make()};
+ $("#qrd").onclick=()=>{make();const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="二维码.png";document.body.append(a);a.click();a.remove()};
+})();
 </script>
 </body>
 </html>

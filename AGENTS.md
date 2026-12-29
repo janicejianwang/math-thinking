@@ -9,6 +9,7 @@
 - `public/data.js`：一年级那本书的讲次、方法、答案；`QR`（学而思二维码）、`VID` / `PRE`（Google Drive 讲解视频和预习课的文件 ID）
 - `public/g1/`、`public/b3/`、`public/b4/`：每讲一个 `L??.json`，里面是这一讲所有题图、答案图、方法图（data URI）；`b3/data.js`、`b4/data.js` 是 3级、4级的讲次和答案
 - 桌面图标：`icon-180/192/512.png`、`icon-maskable-512.png`（安卓裁圆用，内容缩小过）、`favicon-32.png`，名字在 `manifest.webmanifest`；`display` 保持 `browser`，和中文课网站一致，学习记录才不容易分家
+- 右下角二维码按钮：`public/qr.js`（qrcode-generator，MIT），默认生成 Firebase 网址
 - 学习记录存在浏览器 localStorage（键 `sxdtg_v1`）
 
 ## 发布
